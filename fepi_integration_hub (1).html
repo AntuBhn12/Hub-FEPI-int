@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FEPI — Hub d'intégrations</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --surface2: #EEEDEA;
+  --surface3: #E6E5E0;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #18181A;
+  --text2: #5C5B57;
+  --text3: #9A9890;
+  --teal: #1D9E75;
+  --teal-light: #E1F5EE;
+  --teal-mid: #B0E4D0;
+  --teal-text: #0F6E56;
+  --teal-dark: #0B5A46;
+  --blue: #378ADD;
+  --blue-light: #E6F1FB;
+  --blue-text: #185FA5;
+  --amber: #EF9F27;
+  --amber-light: #FFF8EC;
+  --amber-text: #854F0B;
+  --coral: #D85A30;
+  --coral-light: #FAECE7;
+  --coral-text: #993C1D;
+  --green: #3B9E3F;
+  --green-light: #E8F5E9;
+  --green-text: #1B7A1F;
+  --purple: #7F77DD;
+  --purple-light: #EEEDFE;
+  --purple-text: #534AB7;
+  --red: #DC3545;
+  --red-light: #FEF0F1;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+  --font: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── LAYOUT ─── */
+.app { display: flex; min-height: 100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 260px;
+  background: var(--text);
+  color: #fff;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+.sidebar-logo span { color: var(--teal); }
+.sidebar-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 32px; letter-spacing: 0.02em; }
+.sidebar-section { font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; margin-top: 24px; font-weight: 600; }
+.sidebar-section:first-of-type { margin-top: 0; }
+.sidebar-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--radius-xs);
+  font-size: 13px; color: rgba(255,255,255,0.55);
+  cursor: pointer; transition: all 0.15s; text-decoration: none;
+  margin-bottom: 2px;
+}
+.sidebar-link:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+.sidebar-link.active { background: rgba(29,158,117,0.18); color: var(--teal-mid); font-weight: 500; }
+.sidebar-link svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.7; }
+.sidebar-link.active svg { opacity: 1; }
+.sidebar-spacer { flex: 1; }
+.sidebar-footer { font-size: 11px; color: rgba(255,255,255,0.25); line-height: 1.5; }
+
+/* ─── MAIN ─── */
+.main { flex: 1; padding: 36px 44px; max-width: 1100px; }
+
+/* ─── HEADER ─── */
+.page-header { margin-bottom: 32px; }
+.page-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; }
+.page-desc { font-size: 14px; color: var(--text2); margin-top: 6px; line-height: 1.5; max-width: 560px; }
+.btn-propose {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  background: var(--teal); color: #fff; font-size: 13px; font-weight: 600;
+  border: none; cursor: pointer; font-family: var(--font);
+  transition: all 0.2s; box-shadow: 0 2px 8px rgba(29,158,117,0.3);
+}
+.btn-propose:hover { background: var(--teal-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29,158,117,0.35); }
+.btn-propose svg { width: 16px; height: 16px; }
+
+/* ─── STATS BAR ─── */
+.stats-bar {
+  display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap;
+}
+.stat-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 100px; padding: 8px 16px;
+  font-size: 13px; color: var(--text2);
+  box-shadow: var(--shadow-sm);
+}
+.stat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.stat-dot.green { background: var(--green); }
+.stat-dot.amber { background: var(--amber); }
+.stat-dot.gray { background: var(--text3); }
+.stat-num { font-weight: 700; color: var(--text); }
+
+/* ─── SEARCH & FILTERS ─── */
+.controls { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+.search-wrap {
+  flex: 1; min-width: 240px; position: relative;
+}
+.search-wrap svg {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text3); pointer-events: none;
+}
+.search-input {
+  width: 100%; padding: 10px 14px 10px 40px;
+  border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  background: var(--surface); font-size: 13px; font-family: var(--font);
+  color: var(--text); transition: border-color 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-pill {
+  padding: 8px 14px; border-radius: 100px;
+  border: 1px solid var(--border2); background: var(--surface);
+  font-size: 12px; font-weight: 500; color: var(--text2);
+  cursor: pointer; transition: all 0.15s; font-family: var(--font);
+  white-space: nowrap;
+}
+.filter-pill:hover { border-color: var(--teal); color: var(--teal); }
+.filter-pill.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+/* ─── SEGMENT SECTIONS ─── */
+.segment { margin-bottom: 32px; }
+.segment-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.segment-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.segment-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.segment-count { font-size: 11px; color: var(--text3); background: var(--surface2); padding: 2px 8px; border-radius: 100px; font-weight: 500; }
+
+/* ─── SOURCE CARDS GRID ─── */
+.source-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.source-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+.source-card:hover {
+  border-color: var(--teal);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.source-card.connected { border-left: 3px solid var(--green); }
+.source-card.error { border-left: 3px solid var(--coral); }
+
+.source-card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.source-logo {
+  width: 40px; height: 40px; border-radius: var(--radius-xs);
+  background: var(--surface2); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; font-weight: 700; color: var(--text2);
+  border: 1px solid var(--border);
+}
+.source-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-xs); }
+.source-info { flex: 1; min-width: 0; }
+.source-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; line-height: 1.3; }
+.source-provider { font-size: 11px; color: var(--text3); }
+
+.source-status {
+  position: absolute; top: 14px; right: 16px;
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 500; padding: 3px 10px;
+  border-radius: 100px;
+}
+.source-status.connected { background: var(--green-light); color: var(--green-text); }
+.source-status.available { background: var(--surface2); color: var(--text3); }
+.source-status.error { background: var(--red-light); color: var(--red); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; }
+.status-dot.green { background: var(--green); }
+.status-dot.gray { background: var(--text3); }
+.status-dot.red { background: var(--red); }
+
+.source-desc { font-size: 12px; color: var(--text2); line-height: 1.55; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.source-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.source-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; padding: 2px 8px; border-radius: 100px;
+  font-weight: 500;
+}
+.tag-scope { background: var(--teal-light); color: var(--teal-text); }
+.tag-method { background: var(--blue-light); color: var(--blue-text); }
+.tag-priority { background: var(--amber-light); color: var(--amber-text); }
+.tag-region { background: var(--purple-light); color: var(--purple-text); }
+
+.source-methods {
+  display: flex; gap: 4px; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.method-badge {
+  font-size: 10px; padding: 3px 8px; border-radius: var(--radius-xs);
+  background: var(--surface2); color: var(--text2); font-weight: 500;
+  font-family: var(--mono); letter-spacing: -0.02em;
+}
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); backdrop-filter: blur(6px);
+  z-index: 1000; justify-content: center; align-items: center;
+  padding: 20px; animation: fadeIn 0.2s ease;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 16px;
+  width: 100%; max-width: 560px; max-height: 90vh;
+  overflow-y: auto; box-shadow: var(--shadow-lg);
+  animation: slideUp 0.25s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.modal-header {
+  padding: 24px 28px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.modal-logo {
+  width: 48px; height: 48px; border-radius: var(--radius-sm);
+  background: var(--surface2); display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0; font-weight: 700; color: var(--text2);
+  border: 1px solid var(--border);
+}
+.modal-title-area { flex: 1; }
+.modal-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.modal-subtitle { font-size: 12px; color: var(--text3); }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: none; background: var(--surface2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2); transition: all 0.15s; flex-shrink: 0;
+}
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+
+.modal-body { padding: 24px 28px; }
+
+.modal-section { margin-bottom: 22px; }
+.modal-section:last-child { margin-bottom: 0; }
+.modal-section-title { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+
+.modal-desc { font-size: 13px; color: var(--text2); line-height: 1.65; margin-bottom: 16px; }
+
+.modal-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* connection method cards */
+.method-card {
+  border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 16px; margin-bottom: 10px; cursor: pointer;
+  transition: all 0.15s; position: relative;
+}
+.method-card:hover { border-color: var(--teal); background: rgba(29,158,117,0.02); }
+.method-card.selected { border-color: var(--teal); background: var(--teal-light); }
+.method-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.method-icon {
+  width: 28px; height: 28px; border-radius: 6px; display: flex;
+  align-items: center; justify-content: center; font-size: 14px;
+  flex-shrink: 0;
+}
+.method-icon.api { background: var(--blue-light); color: var(--blue-text); }
+.method-icon.oauth { background: var(--green-light); color: var(--green-text); }
+.method-icon.manual { background: var(--amber-light); color: var(--amber-text); }
+.method-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.method-rec {
+  font-size: 10px; background: var(--teal); color: #fff; padding: 2px 8px;
+  border-radius: 100px; font-weight: 600; margin-left: auto;
+}
+.method-desc { font-size: 12px; color: var(--text2); line-height: 1.5; padding-left: 38px; }
+
+/* form fields */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; display: block; }
+.form-input {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border2);
+  border-radius: var(--radius-xs); font-size: 13px; font-family: var(--mono);
+  color: var(--text); background: var(--surface); transition: border-color 0.2s;
+}
+.form-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+.form-input::placeholder { color: var(--text3); font-family: var(--font); }
+.form-select {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border2);
+  border-radius: var(--radius-xs); font-size: 13px; font-family: var(--font);
+  color: var(--text); background: var(--surface); cursor: pointer;
+}
+
+.modal-footer {
+  padding: 18px 28px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+.btn {
+  padding: 10px 20px; border-radius: var(--radius-xs);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: var(--font); border: none; transition: all 0.15s;
+}
+.btn-secondary { background: var(--surface2); color: var(--text2); }
+.btn-secondary:hover { background: var(--surface3); }
+.btn-primary { background: var(--teal); color: #fff; box-shadow: 0 2px 8px rgba(29,158,117,0.25); }
+.btn-primary:hover { background: var(--teal-dark); }
+
+/* ─── PROPOSE MODAL ─── */
+.propose-info {
+  background: var(--blue-light); border-radius: var(--radius-sm);
+  padding: 14px 16px; font-size: 12px; color: var(--blue-text);
+  line-height: 1.6; margin-bottom: 18px;
+}
+.propose-info strong { font-weight: 600; }
+
+.textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border2);
+  border-radius: var(--radius-xs); font-size: 13px; font-family: var(--font);
+  color: var(--text); background: var(--surface); resize: vertical; min-height: 80px;
+  transition: border-color 0.2s;
+}
+.textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--text); color: #fff;
+  padding: 14px 22px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  z-index: 2000; transform: translateY(100px);
+  opacity: 0; transition: all 0.3s ease;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 16px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .main { padding: 24px 16px; }
+  .source-grid { grid-template-columns: 1fr; }
+  .stats-bar { gap: 8px; }
+  .stat-pill { padding: 6px 12px; font-size: 12px; }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .source-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">FE<span>PI</span></div>
+    <div class="sidebar-sub">Plateforme GES · SaaS</div>
+
+    <div class="sidebar-section">Tableau de bord</div>
+    <a class="sidebar-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Vue d'ensemble
+    </a>
+    <a class="sidebar-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 5-6"/></svg>
+      Émissions GES
+    </a>
+    <a class="sidebar-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      Rapports
+    </a>
+
+    <div class="sidebar-section">Scope 3</div>
+    <a class="sidebar-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Fournisseurs
+    </a>
+    <a class="sidebar-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Mobilité employés
+    </a>
+
+    <div class="sidebar-section">Paramètres</div>
+    <a class="sidebar-link active" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+      Hub d'intégrations
+    </a>
+    <a class="sidebar-link" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Paramètres
+    </a>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">FEPI Technologies inc.<br>Modèle v2 · Confidentiel</div>
+  </nav>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main class="main">
+    <div class="page-header">
+      <div class="page-header-row">
+        <div>
+          <div class="page-title">Hub d'intégrations</div>
+          <div class="page-desc">Connectez vos sources de données GES pour automatiser la collecte. Chaque intégration alimente automatiquement vos Scopes 1, 2 et 3.</div>
+        </div>
+        <button class="btn-propose" onclick="openProposeModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          Proposer une source
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-pill"><div class="stat-dot green"></div><span class="stat-num" id="stat-connected">0</span>&nbsp;connectée(s)</div>
+      <div class="stat-pill"><div class="stat-dot amber"></div><span class="stat-num" id="stat-config">0</span>&nbsp;en config</div>
+      <div class="stat-pill"><div class="stat-dot gray"></div><span class="stat-num" id="stat-available">0</span>&nbsp;disponible(s)</div>
+    </div>
+
+    <!-- Search & filters -->
+    <div class="controls">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" class="search-input" placeholder="Rechercher une source, un fournisseur, un scope…" id="searchInput" oninput="filterSources()">
+      </div>
+      <div class="filter-pills" id="filterPills">
+        <button class="filter-pill active" onclick="setFilter('all', this)">Tout</button>
+        <button class="filter-pill" onclick="setFilter('energie', this)">Énergie</button>
+        <button class="filter-pill" onclick="setFilter('mobilite', this)">Mobilité</button>
+        <button class="filter-pill" onclick="setFilter('transport', this)">Transport</button>
+        <button class="filter-pill" onclick="setFilter('erp', this)">ERP & Achats</button>
+        <button class="filter-pill" onclick="setFilter('registres', this)">Registres gov.</button>
+        <button class="filter-pill" onclick="setFilter('dechets', this)">Déchets</button>
+        <button class="filter-pill" onclick="setFilter('rh', this)">RH & Voyages</button>
+        <button class="filter-pill" onclick="setFilter('cloud', this)">Cloud & IT</button>
+        <button class="filter-pill" onclick="setFilter('referentiels', this)">Référentiels</button>
+      </div>
+    </div>
+
+    <!-- Source cards injected here -->
+    <div id="sourceContainer"></div>
+
+  </main>
+</div>
+
+<!-- ═══ CONNECTION MODAL ═══ -->
+<div class="modal-overlay" id="connectionModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-logo" id="modalLogo">HQ</div>
+      <div class="modal-title-area">
+        <div class="modal-title" id="modalTitle">—</div>
+        <div class="modal-subtitle" id="modalSubtitle">—</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('connectionModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-desc" id="modalDesc">—</div>
+      <div class="modal-tags" id="modalTags"></div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Méthode de connexion</div>
+        <div id="modalMethods"></div>
+      </div>
+
+      <div class="modal-section" id="modalFormSection" style="display:none">
+        <div class="modal-section-title">Configuration</div>
+        <div id="modalForm"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('connectionModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="connectSource()">Connecter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PROPOSE MODAL ═══ -->
+<div class="modal-overlay" id="proposeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-logo" style="background:var(--teal-light);color:var(--teal-text)">+</div>
+      <div class="modal-title-area">
+        <div class="modal-title">Proposer une intégration</div>
+        <div class="modal-subtitle">Suggérer une nouvelle source de données GES</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('proposeModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="propose-info">
+        <strong>4 scénarios possibles :</strong> API REST existante (1–3 semaines), fichiers récurrents (template de parsing dédié), ERP/système interne (push vers API FEPI), ou fournisseur direct (portail Précision Globale).
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nom de la source</label>
+        <input type="text" class="form-input" placeholder="Ex: Gazifère, Logiciel XYZ…" style="font-family:var(--font)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type de données</label>
+        <select class="form-select">
+          <option>Consommation d'énergie</option>
+          <option>Données d'achats / fournisseurs</option>
+          <option>Transport / logistique</option>
+          <option>Déplacements / mobilité</option>
+          <option>Déchets / matières résiduelles</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lien vers la documentation API (si disponible)</label>
+        <input type="text" class="form-input" placeholder="https://docs.example.com/api" style="font-family:var(--font)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description / notes</label>
+        <textarea class="textarea" placeholder="Décrivez la source, le format des données, la fréquence…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('proposeModal')">Annuler</button>
+      <button class="btn btn-primary" onclick="submitProposal()">Soumettre</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg">Connecté avec succès</span>
+</div>
+
+<script>
+// ═══════════ DATA ═══════════
+const sources = [
+  // ── Énergie ──
+  { id: 'hydro-qc', name: 'Hydro-Québec', provider: 'Données ouvertes & Espace client', segment: 'energie', icon: '⚡', priority: 3, status: 'connected',
+    desc: 'Consommation électrique par compteur, facteur d\'émission (1,8 g CO2e/kWh), données de production en temps réel. API REST publique.',
+    scopes: ['Scope 2'], methods: ['API REST', 'OAuth'], regions: ['Québec'], syncMethods: [
+      { type: 'oauth', name: 'OAuth — Espace client', desc: 'Connexion sécurisée via votre compte Hydro-Québec Affaires. Aucune clé API nécessaire.', recommended: true },
+      { type: 'api', name: 'API REST publique', desc: 'Clé API obtenue sur le portail données ouvertes d\'Hydro-Québec. Données sectorielles et production.' },
+    ]},
+  { id: 'energir', name: 'Énergir', provider: 'Gaz naturel — Québec', segment: 'energie', icon: '🔥', priority: 3, status: 'available',
+    desc: 'Consommation de gaz naturel par compteur, volumes en m³, composition GNR, émissions SPEDE. 97 % du gaz naturel au Québec.',
+    scopes: ['Scope 1'], methods: ['Import PDF', 'Portail'], regions: ['Québec'], syncMethods: [
+      { type: 'manual', name: 'Import de factures', desc: 'Glissez-déposez vos factures Énergir en PDF. FEPI extrait automatiquement les volumes, coûts et émissions via OCR.', recommended: true },
+      { type: 'api', name: 'Portail client', desc: 'Export CSV depuis l\'espace client Énergir. Import mensuel dans FEPI.' },
+    ]},
+  { id: 'gazifere', name: 'Gazifère', provider: 'Filiale Énergir — Outaouais', segment: 'energie', icon: '🔥', priority: 2, status: 'available',
+    desc: 'Distribution de gaz naturel dans la région de Gatineau-Outaouais. Même logique de facturation qu\'Énergir.',
+    scopes: ['Scope 1'], methods: ['Import PDF'], regions: ['Outaouais'], syncMethods: [
+      { type: 'manual', name: 'Import de factures', desc: 'Import PDF des factures mensuelles. Extraction automatique par OCR.', recommended: true },
+    ]},
+  { id: 'bc-hydro', name: 'BC Hydro', provider: 'Colombie-Britannique', segment: 'energie', icon: '⚡', priority: 2, status: 'available',
+    desc: 'Consommation électrique pour les clients FEPI opérant en Colombie-Britannique. Portail client avec export.',
+    scopes: ['Scope 2'], methods: ['Portail', 'CSV'], regions: ['BC'], syncMethods: [
+      { type: 'manual', name: 'Export CSV', desc: 'Export depuis le portail MyHydro. Import dans FEPI.', recommended: true },
+    ]},
+  { id: 'hydro-one', name: 'Hydro One', provider: 'Ontario', segment: 'energie', icon: '⚡', priority: 2, status: 'available',
+    desc: 'Données de consommation électrique pour les opérations en Ontario.',
+    scopes: ['Scope 2'], methods: ['Portail'], regions: ['Ontario'], syncMethods: [
+      { type: 'manual', name: 'Export portail', desc: 'Téléchargement depuis le compte entreprise Hydro One.', recommended: true },
+    ]},
+
+  // ── Mobilité électrique ──
+  { id: 'circuit-elec', name: 'Circuit électrique', provider: 'Hydro-Québec', segment: 'mobilite', icon: '🔌', priority: 2, status: 'available',
+    desc: 'Environ 5 500 bornes publiques au Québec. Sessions de recharge, kWh consommés, localisation. Interopérabilité FLO & ChargePoint.',
+    scopes: ['Scope 3 Cat.7'], methods: ['API REST'], regions: ['Québec'], syncMethods: [
+      { type: 'api', name: 'API Hydro-Québec', desc: 'Accès via l\'API du Circuit électrique. Sessions et consommation par borne.', recommended: true },
+    ]},
+  { id: 'flo', name: 'FLO (AddÉnergie)', provider: '95 000+ bornes · Amérique du Nord', segment: 'mobilite', icon: '🔌', priority: 2, status: 'available',
+    desc: 'Réseau majeur avec accès aux réseaux partenaires. API REST pour gestionnaires de flotte. Sessions, énergie, coûts.',
+    scopes: ['Scope 3 Cat.7'], methods: ['API REST'], regions: ['Canada'], syncMethods: [
+      { type: 'api', name: 'API FLO Fleet', desc: 'Clé API obtenue via le portail FLO Entreprise. Synchronisation automatique des sessions.', recommended: true },
+    ]},
+  { id: 'chargepoint', name: 'ChargePoint', provider: 'API ouverte · 40+ intégrations', segment: 'mobilite', icon: '🔌', priority: 2, status: 'available',
+    desc: 'API ouverte avec 40+ intégrations pour la consommation d\'énergie, historique des sessions, état des bornes.',
+    scopes: ['Scope 3 Cat.7'], methods: ['API REST'], regions: ['Québec', 'Canada'], syncMethods: [
+      { type: 'api', name: 'API ChargePoint', desc: 'API ouverte bien documentée. Clé API depuis le portail ChargePoint Business.', recommended: true },
+    ]},
+  { id: 'evduty', name: 'EVduty', provider: 'EDF Canada', segment: 'mobilite', icon: '🔌', priority: 2, status: 'available',
+    desc: 'Réseau commercial et résidentiel principalement au Québec. Tableau de bord gestionnaire.',
+    scopes: ['Scope 3 Cat.7'], methods: ['Portail'], regions: ['Québec'], syncMethods: [
+      { type: 'manual', name: 'Export gestionnaire', desc: 'Export CSV depuis le tableau de bord EVduty.', recommended: true },
+    ]},
+
+  // ── Transport collectif ──
+  { id: 'stm-gtfs', name: 'STM, RTC, RTL, STS, exo, STL', provider: 'GTFS open data · Données Québec', segment: 'transport', icon: '🚌', priority: 2, status: 'connected',
+    desc: 'Tous les réseaux de transport en commun québécois via GTFS. Arrêts, tracés, horaires, fréquences. Validation des modes déclarés.',
+    scopes: ['Scope 3 Cat.7'], methods: ['Open Data'], regions: ['Québec'], syncMethods: [
+      { type: 'api', name: 'GTFS automatique', desc: 'Données ouvertes intégrées automatiquement par FEPI. Aucune configuration nécessaire.', recommended: true },
+    ]},
+  { id: 'bixi', name: 'BIXI Montréal', provider: 'GBFS open data', segment: 'transport', icon: '🚲', priority: 2, status: 'connected',
+    desc: '12 600+ vélos, ~1 000 stations. Données GBFS rafraîchies à la minute. Historique des déplacements sur Données Montréal.',
+    scopes: ['Scope 3 Cat.7'], methods: ['Open Data'], regions: ['Montréal'], syncMethods: [
+      { type: 'api', name: 'GBFS automatique', desc: 'Flux GBFS intégré nativement. Mise à jour automatique chaque minute.', recommended: true },
+    ]},
+  { id: 'communauto', name: 'Communauto', provider: 'Autopartage · Programme corporatif', segment: 'transport', icon: '🚗', priority: 2, status: 'available',
+    desc: 'Plateforme québécoise d\'autopartage. Données de trajets via API partenaire pour le programme corporatif.',
+    scopes: ['Scope 3 Cat.7'], methods: ['API REST'], regions: ['Québec'], syncMethods: [
+      { type: 'api', name: 'API Corporatif', desc: 'Accès via le programme entreprise Communauto. Données de trajets et distances.', recommended: true },
+    ]},
+  { id: 'google-maps', name: 'Google Maps Platform', provider: 'Distances & modes · API REST', segment: 'transport', icon: '📍', priority: 2, status: 'available',
+    desc: 'Distances réelles par mode de transport, facteurs CO2. Affichage obligatoire des émissions GES en Europe depuis 2021.',
+    scopes: ['Scope 3 Cat.7'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'API Directions', desc: 'Clé API Google Cloud. Calcul automatique des distances et émissions par mode.', recommended: true },
+    ]},
+
+  // ── ERP & Achats ──
+  { id: 'sage50', name: 'Sage 50 / Acomba', provider: 'Dominant PME Québec', segment: 'erp', icon: '📊', priority: 3, status: 'available',
+    desc: 'Logiciels comptables dominants chez les PME québécoises. Dépenses par fournisseur pour la méthode spend-based. API REST ou export CSV.',
+    scopes: ['Scope 3 Cat.1'], methods: ['API REST', 'CSV'], regions: ['Québec'], syncMethods: [
+      { type: 'api', name: 'API Sage 50', desc: 'Connexion via le module API de Sage 50. Synchronisation automatique des écritures d\'achats.', recommended: true },
+      { type: 'manual', name: 'Export CSV', desc: 'Export du grand livre des achats en CSV. Import mensuel ou trimestriel.' },
+    ]},
+  { id: 'sap', name: 'SAP S/4HANA', provider: 'ERP grandes entreprises', segment: 'erp', icon: '📊', priority: 2, status: 'available',
+    desc: 'Données d\'achats, volumes commandés, montants facturés, transport entrant. Source principale Scope 3 catégories 1 à 4.',
+    scopes: ['Scope 3 Cat.1-4'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'API SAP OData', desc: 'Connexion via SAP Integration Suite. Configuration avec votre équipe IT.', recommended: true },
+    ]},
+  { id: 'dynamics', name: 'Microsoft Dynamics 365', provider: 'ERP · Achats & finance', segment: 'erp', icon: '📊', priority: 2, status: 'available',
+    desc: 'Module achats et finance. Données fournisseurs, commandes, factures. API REST Dataverse.',
+    scopes: ['Scope 3 Cat.1-4'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'oauth', name: 'OAuth Microsoft', desc: 'Connexion sécurisée via Azure AD. Accès aux données Dataverse.', recommended: true },
+      { type: 'api', name: 'API REST Dataverse', desc: 'Clé API et URL d\'instance Dynamics 365.' },
+    ]},
+  { id: 'netsuite', name: 'Oracle NetSuite', provider: 'ERP cloud', segment: 'erp', icon: '📊', priority: 2, status: 'available',
+    desc: 'ERP cloud complet. Données de dépenses fournisseurs, achats, inventaire.',
+    scopes: ['Scope 3 Cat.1-4'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'SuiteScript API', desc: 'Connexion via Token-Based Authentication NetSuite.', recommended: true },
+    ]},
+  { id: 'quickbooks', name: 'QuickBooks', provider: 'Intuit · PME', segment: 'erp', icon: '📊', priority: 2, status: 'available',
+    desc: 'Comptabilité PME populaire. Dépenses par fournisseur, catégorisation automatique.',
+    scopes: ['Scope 3 Cat.1'], methods: ['OAuth'], regions: ['Canada'], syncMethods: [
+      { type: 'oauth', name: 'OAuth Intuit', desc: 'Connexion en un clic via votre compte QuickBooks Online.', recommended: true },
+    ]},
+
+  // ── Registres gouvernementaux ──
+  { id: 'melccfp', name: 'Registre des émissions GES', provider: 'MELCCFP · Données Québec', segment: 'registres', icon: '🏛️', priority: 2, status: 'connected',
+    desc: 'Émissions déclarées par les établissements québécois (>10 000 t CO2e). Référentiel sectoriel pour benchmarks. Données ouvertes.',
+    scopes: ['Benchmarks'], methods: ['Open Data'], regions: ['Québec'], syncMethods: [
+      { type: 'api', name: 'Données ouvertes', desc: 'Téléchargement automatique depuis Données Québec. Mise à jour annuelle.', recommended: true },
+    ]},
+  { id: 'spede', name: 'SPEDE — Marché du carbone', provider: 'MELCCFP', segment: 'registres', icon: '🏛️', priority: 2, status: 'connected',
+    desc: '302 émetteurs assujettis, 124 au marché du carbone. Couvre ~80 % des émissions GES du Québec. Transactions publiques.',
+    scopes: ['Benchmarks'], methods: ['Open Data'], regions: ['Québec'], syncMethods: [
+      { type: 'api', name: 'Données ouvertes', desc: 'Intégré automatiquement. Prix du carbone et allocations sectorielles.', recommended: true },
+    ]},
+  { id: 'statcan', name: 'Statistique Canada', provider: 'Compte des émissions GES', segment: 'registres', icon: '🏛️', priority: 2, status: 'connected',
+    desc: 'Données nationales par province et secteur d\'activité. Standards internationaux. Indispensable hors Québec.',
+    scopes: ['Benchmarks'], methods: ['Open Data'], regions: ['Canada'], syncMethods: [
+      { type: 'api', name: 'API StatCan', desc: 'Accès automatique via l\'API publique de Statistique Canada.', recommended: true },
+    ]},
+
+  // ── Déchets ──
+  { id: 'recyc-qc', name: 'Recyc-Québec', provider: 'Bilans matières résiduelles', segment: 'dechets', icon: '♻️', priority: 2, status: 'available',
+    desc: 'Bilan annuel des matières résiduelles depuis 25 ans. Données sectorielles ICI. Programme ICI on recycle+ (70 % valorisation).',
+    scopes: ['Scope 3 Cat.5'], methods: ['Open Data', 'CSV'], regions: ['Québec'], syncMethods: [
+      { type: 'api', name: 'Données ouvertes', desc: 'Bilans sectoriels intégrés automatiquement pour les facteurs d\'émission.', recommended: true },
+      { type: 'manual', name: 'Import CSV/PDF', desc: 'Import des rapports ICI on recycle+ ou factures de collecte.' },
+    ]},
+  { id: 'collecteurs', name: 'Matrec / Gaudreau / GFL / Veolia', provider: 'Collecteurs privés', segment: 'dechets', icon: '🗑️', priority: 1, status: 'available',
+    desc: 'Volumes collectés sur factures. Import manuel ou OCR en phase 1. Template de parsing dédié disponible.',
+    scopes: ['Scope 3 Cat.5'], methods: ['Import PDF', 'OCR'], regions: ['Québec'], syncMethods: [
+      { type: 'manual', name: 'Import factures (OCR)', desc: 'Glissez-déposez les factures de collecte. FEPI extrait les volumes et types de matières automatiquement.', recommended: true },
+    ]},
+
+  // ── RH & Voyages ──
+  { id: 'ceridian', name: 'Ceridian Dayforce', provider: 'Dominant RH Québec', segment: 'rh', icon: '👥', priority: 2, status: 'available',
+    desc: 'Adresses résidence/travail, modes de transport, jours de télétravail. Source complémentaire à l\'app mobile pour Scope 3 Cat.7.',
+    scopes: ['Scope 3 Cat.7'], methods: ['API REST'], regions: ['Québec', 'Canada'], syncMethods: [
+      { type: 'api', name: 'API Dayforce', desc: 'Connexion via les identifiants API Dayforce. Données anonymisées des employés.', recommended: true },
+    ]},
+  { id: 'concur', name: 'SAP Concur', provider: 'Notes de frais & voyages', segment: 'rh', icon: '✈️', priority: 2, status: 'available',
+    desc: 'Premier outil à intégrer les émissions certifiées ISO 14083 à la réservation. Partenariats Thrust Carbon & CHOOOSE.',
+    scopes: ['Scope 3 Cat.6'], methods: ['API REST', 'OAuth'], regions: ['International'], syncMethods: [
+      { type: 'oauth', name: 'OAuth SAP Concur', desc: 'Connexion sécurisée via votre compte SAP Concur. Données de voyages et émissions automatiques.', recommended: true },
+      { type: 'api', name: 'API REST', desc: 'Clé API depuis le portail d\'administration Concur.' },
+    ]},
+  { id: 'adp', name: 'ADP / Nethris', provider: 'Paie & RH Canada', segment: 'rh', icon: '👥', priority: 1, status: 'available',
+    desc: 'Données de paie, adresses, modes de transport déclarés pour remboursements. Export CSV ou API.',
+    scopes: ['Scope 3 Cat.7'], methods: ['API REST', 'CSV'], regions: ['Canada'], syncMethods: [
+      { type: 'api', name: 'API ADP', desc: 'Connexion via ADP Marketplace. Données anonymisées.', recommended: true },
+      { type: 'manual', name: 'Export CSV', desc: 'Export depuis le module RH. Import mensuel.' },
+    ]},
+
+  // ── Cloud & IT ──
+  { id: 'aws', name: 'AWS Carbon Footprint', provider: 'Amazon Web Services', segment: 'cloud', icon: '☁️', priority: 1, status: 'available',
+    desc: 'Empreinte carbone de l\'infrastructure cloud AWS. API de reporting intégrée.',
+    scopes: ['Scope 3 Cat.11'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'AWS API', desc: 'Clé IAM avec permissions Carbon Footprint. Synchronisation mensuelle automatique.', recommended: true },
+    ]},
+  { id: 'gcp', name: 'Google Cloud Carbon', provider: 'Google Cloud Platform', segment: 'cloud', icon: '☁️', priority: 1, status: 'available',
+    desc: 'Google Cloud Carbon Footprint expose les émissions de vos projets GCP.',
+    scopes: ['Scope 3 Cat.11'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'API BigQuery', desc: 'Export Carbon Footprint vers BigQuery, puis connexion FEPI.', recommended: true },
+    ]},
+  { id: 'azure', name: 'Microsoft Sustainability', provider: 'Microsoft Azure', segment: 'cloud', icon: '☁️', priority: 1, status: 'available',
+    desc: 'Microsoft Sustainability Manager et Azure Carbon Optimization.',
+    scopes: ['Scope 3 Cat.11'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'oauth', name: 'OAuth Azure', desc: 'Connexion via Azure Active Directory. Accès aux données Sustainability.', recommended: true },
+    ]},
+
+  // ── Logistique ──
+  { id: 'purolator', name: 'Purolator', provider: 'Transport canadien', segment: 'transport', icon: '📦', priority: 2, status: 'available',
+    desc: 'Outil de calcul d\'empreinte carbone pour clients commerciaux. Scope 3 catégories 4 et 9.',
+    scopes: ['Scope 3 Cat.4', 'Scope 3 Cat.9'], methods: ['API REST'], regions: ['Canada'], syncMethods: [
+      { type: 'api', name: 'API Purolator', desc: 'Clé API via le portail Purolator Entreprise. Émissions par expédition.', recommended: true },
+    ]},
+  { id: 'ups', name: 'UPS Carbon Calculator', provider: 'UPS', segment: 'transport', icon: '📦', priority: 1, status: 'available',
+    desc: 'Émissions par expédition via l\'API UPS. Scope 3 catégories 4 et 9.',
+    scopes: ['Scope 3 Cat.4'], methods: ['API REST'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'API UPS', desc: 'Clé API depuis UPS Developer Portal.', recommended: true },
+    ]},
+
+  // ── Référentiels ──
+  { id: 'nir-canada', name: 'NIR Canada', provider: 'ECCC · Inventaire national', segment: 'referentiels', icon: '📘', priority: 3, status: 'connected',
+    desc: 'Facteurs d\'émission nationaux par source de combustion, secteur et province. Référence obligatoire au Canada.',
+    scopes: ['Tous scopes'], methods: ['Open Data'], regions: ['Canada'], syncMethods: [
+      { type: 'api', name: 'Intégré automatiquement', desc: 'Facteurs d\'émission mis à jour annuellement par FEPI. Aucune action requise.', recommended: true },
+    ]},
+  { id: 'ademe', name: 'Base Carbone ADEME', provider: 'France · +2 000 facteurs', segment: 'referentiels', icon: '📘', priority: 3, status: 'connected',
+    desc: 'Gratuite, ouverte, +2 000 facteurs d\'émission. Référence principale pour le déploiement européen.',
+    scopes: ['Tous scopes'], methods: ['Open Data'], regions: ['Europe'], syncMethods: [
+      { type: 'api', name: 'Intégré automatiquement', desc: 'Base synchronisée trimestriellement. Aucune configuration.', recommended: true },
+    ]},
+  { id: 'ghg-protocol', name: 'GHG Protocol', provider: 'Outils de calcul · WRI/WBCSD', segment: 'referentiels', icon: '📘', priority: 3, status: 'connected',
+    desc: 'Outils de calcul gratuits couvrant toutes les catégories Scope 3. Base méthodologique de FEPI.',
+    scopes: ['Tous scopes'], methods: ['Open Data'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'Intégré automatiquement', desc: 'Méthodologie intégrée nativement dans le moteur de calcul FEPI.', recommended: true },
+    ]},
+
+  // ── App FEPI native ──
+  { id: 'fepi-app', name: 'Application mobile FEPI', provider: 'Source native · iOS & Android', segment: 'mobilite', icon: '📱', priority: 3, status: 'connected',
+    desc: 'Déclaration des modes de transport, télétravail, covoiturage, mobilité active. Collecte directe par les employés.',
+    scopes: ['Scope 3 Cat.7'], methods: ['Natif'], regions: ['Québec', 'Canada'], syncMethods: [
+      { type: 'api', name: 'Natif FEPI', desc: 'Intégré automatiquement. Les données arrivent en temps réel depuis l\'app employé.', recommended: true },
+    ]},
+  { id: 'fepi-fournisseurs', name: 'Portail fournisseurs FEPI', provider: 'Précision Globale · Natif', segment: 'erp', icon: '🔗', priority: 2, status: 'connected',
+    desc: 'Chaque fournisseur a son compte dédié. Saisie ou connexion de ses propres données Scope 1 et 2. Alimente automatiquement le Scope 3 du client.',
+    scopes: ['Scope 3 Cat.1-4'], methods: ['Natif'], regions: ['International'], syncMethods: [
+      { type: 'api', name: 'Natif FEPI', desc: 'Les données fournisseurs remontent automatiquement dans votre Scope 3.', recommended: true },
+    ]},
+];
+
+// Segment definitions
+const segments = {
+  energie:      { label: 'Énergie & utilités', icon: '⚡', bg: '#FFF8E1' },
+  mobilite:     { label: 'Mobilité électrique & App', icon: '🔌', bg: '#E8F5E9' },
+  transport:    { label: 'Transport & logistique', icon: '🚌', bg: '#E3F2FD' },
+  erp:          { label: 'ERP, achats & comptabilité', icon: '📊', bg: '#FFF3E0' },
+  registres:    { label: 'Registres gouvernementaux', icon: '🏛️', bg: '#F3E5F5' },
+  dechets:      { label: 'Gestion des déchets', icon: '♻️', bg: '#E8F5E9' },
+  rh:           { label: 'RH & voyages d\'affaires', icon: '👥', bg: '#E1F5FE' },
+  cloud:        { label: 'Cloud & infrastructure IT', icon: '☁️', bg: '#ECEFF1' },
+  referentiels: { label: 'Référentiels d\'émission', icon: '📘', bg: '#FFF8E1' },
+};
+
+let currentFilter = 'all';
+let currentSource = null;
+
+// ═══════════ RENDERING ═══════════
+function renderSources() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const container = document.getElementById('sourceContainer');
+  container.innerHTML = '';
+
+  const segOrder = Object.keys(segments);
+  let connectedCount = 0, configCount = 0, availableCount = 0;
+
+  segOrder.forEach(segKey => {
+    if (currentFilter !== 'all' && currentFilter !== segKey) return;
+
+    let filtered = sources.filter(s => s.segment === segKey);
+    if (q) {
+      filtered = filtered.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.provider.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q) ||
+        s.scopes.some(sc => sc.toLowerCase().includes(q))
+      );
+    }
+    if (filtered.length === 0) return;
+
+    const seg = segments[segKey];
+    const segEl = document.createElement('div');
+    segEl.className = 'segment';
+    segEl.innerHTML = `
+      <div class="segment-header">
+        <div class="segment-icon" style="background:${seg.bg}">${seg.icon}</div>
+        <div class="segment-title">${seg.label}</div>
+        <div class="segment-count">${filtered.length}</div>
+      </div>
+      <div class="source-grid" id="grid-${segKey}"></div>
+    `;
+    container.appendChild(segEl);
+
+    const grid = segEl.querySelector('.source-grid');
+    filtered.forEach(s => {
+      if (s.status === 'connected') connectedCount++;
+      else if (s.status === 'error') configCount++;
+      else availableCount++;
+
+      const stars = s.priority === 3 ? '★★★' : s.priority === 2 ? '★★' : '★';
+      const statusCls = s.status === 'connected' ? 'connected' : s.status === 'error' ? 'error' : 'available';
+      const statusLabel = s.status === 'connected' ? 'Connecté' : s.status === 'error' ? 'Erreur' : 'Disponible';
+      const dotCls = s.status === 'connected' ? 'green' : s.status === 'error' ? 'red' : 'gray';
+
+      const card = document.createElement('div');
+      card.className = `source-card ${s.status === 'connected' ? 'connected' : s.status === 'error' ? 'error' : ''}`;
+      card.onclick = () => openSourceModal(s);
+      card.innerHTML = `
+        <div class="source-status ${statusCls}"><span class="status-dot ${dotCls}"></span>${statusLabel}</div>
+        <div class="source-card-top">
+          <div class="source-logo">${s.icon}</div>
+          <div class="source-info">
+            <div class="source-name">${s.name}</div>
+            <div class="source-provider">${s.provider}</div>
+          </div>
+        </div>
+        <div class="source-desc">${s.desc}</div>
+        <div class="source-meta">
+          ${s.scopes.map(sc => `<span class="source-tag tag-scope">${sc}</span>`).join('')}
+          <span class="source-tag tag-priority">${stars}</span>
+          ${s.regions.map(r => `<span class="source-tag tag-region">${r}</span>`).join('')}
+        </div>
+        <div class="source-methods">
+          ${s.methods.map(m => `<span class="method-badge">${m}</span>`).join('')}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  });
+
+  document.getElementById('stat-connected').textContent = connectedCount;
+  document.getElementById('stat-config').textContent = configCount;
+  document.getElementById('stat-available').textContent = availableCount;
+}
+
+function filterSources() { renderSources(); }
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderSources();
+}
+
+// ═══════════ MODALS ═══════════
+function openSourceModal(s) {
+  currentSource = s;
+  document.getElementById('modalLogo').textContent = s.icon;
+  document.getElementById('modalTitle').textContent = s.name;
+  document.getElementById('modalSubtitle').textContent = s.provider;
+  document.getElementById('modalDesc').textContent = s.desc;
+
+  const tagsEl = document.getElementById('modalTags');
+  tagsEl.innerHTML = s.scopes.map(sc => `<span class="source-tag tag-scope">${sc}</span>`).join('') +
+    s.regions.map(r => `<span class="source-tag tag-region">${r}</span>`).join('') +
+    s.methods.map(m => `<span class="source-tag tag-method">${m}</span>`).join('');
+
+  const methodsEl = document.getElementById('modalMethods');
+  methodsEl.innerHTML = '';
+  s.syncMethods.forEach((m, i) => {
+    const iconCls = m.type === 'api' ? 'api' : m.type === 'oauth' ? 'oauth' : 'manual';
+    const iconText = m.type === 'api' ? '{ }' : m.type === 'oauth' ? '🔐' : '📄';
+    const card = document.createElement('div');
+    card.className = `method-card ${i === 0 ? 'selected' : ''}`;
+    card.onclick = () => selectMethod(card, m);
+    card.innerHTML = `
+      <div class="method-card-top">
+        <div class="method-icon ${iconCls}">${iconText}</div>
+        <div class="method-name">${m.name}</div>
+        ${m.recommended ? '<span class="method-rec">Recommandé</span>' : ''}
+      </div>
+      <div class="method-desc">${m.desc}</div>
+    `;
+    methodsEl.appendChild(card);
+  });
+
+  showFormForMethod(s.syncMethods[0]);
+  document.getElementById('connectionModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function selectMethod(card, method) {
+  document.querySelectorAll('#modalMethods .method-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  showFormForMethod(method);
+}
+
+function showFormForMethod(method) {
+  const section = document.getElementById('modalFormSection');
+  const form = document.getElementById('modalForm');
+
+  if (method.type === 'api') {
+    section.style.display = 'block';
+    form.innerHTML = `
+      <div class="form-group">
+        <label class="form-label">Clé API</label>
+        <input type="text" class="form-input" placeholder="Entrez votre clé API…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Identifiant de compte (optionnel)</label>
+        <input type="text" class="form-input" placeholder="Ex: ACC-12345" style="font-family:var(--font)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fréquence de synchronisation</label>
+        <select class="form-select">
+          <option>Quotidienne</option>
+          <option selected>Hebdomadaire</option>
+          <option>Mensuelle</option>
+        </select>
+      </div>
+    `;
+  } else if (method.type === 'oauth') {
+    section.style.display = 'block';
+    form.innerHTML = `
+      <div style="text-align:center;padding:16px 0;">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--green-light);display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px">🔐</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.6;max-width:360px;margin:0 auto">Cliquez <strong>Connecter</strong> pour être redirigé vers le portail sécurisé du fournisseur. Autorisez l'accès, puis revenez sur FEPI.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fréquence de synchronisation</label>
+        <select class="form-select">
+          <option>Quotidienne</option>
+          <option selected>Hebdomadaire</option>
+          <option>Mensuelle</option>
+        </select>
+      </div>
+    `;
+  } else {
+    section.style.display = 'block';
+    form.innerHTML = `
+      <div style="border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:28px;text-align:center;cursor:pointer;transition:border-color 0.2s" onmouseover="this.style.borderColor='var(--teal)'" onmouseout="this.style.borderColor='var(--border2)'">
+        <div style="font-size:28px;margin-bottom:8px">📄</div>
+        <p style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">Glissez-déposez vos fichiers ici</p>
+        <p style="font-size:12px;color:var(--text3)">PDF, CSV, Excel · 50 Mo max</p>
+      </div>
+      <div class="form-group" style="margin-top:14px">
+        <label class="form-label">Fréquence de rappel</label>
+        <select class="form-select">
+          <option>Mensuelle</option>
+          <option>Trimestrielle</option>
+          <option>Annuelle</option>
+        </select>
+      </div>
+    `;
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function connectSource() {
+  if (currentSource) {
+    currentSource.status = 'connected';
+    renderSources();
+  }
+  closeModal('connectionModal');
+  showToast(`${currentSource ? currentSource.name : 'Source'} connectée avec succès`);
+}
+
+function openProposeModal() {
+  document.getElementById('proposeModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function submitProposal() {
+  closeModal('proposeModal');
+  showToast('Proposition soumise — notre équipe vous contactera sous 48h');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+});
+
+// Init
+renderSources();
+</script>
+</body>
+</html>
